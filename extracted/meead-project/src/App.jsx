@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import {
   Lock, Unlock, Copy, Check, CheckCircle2, X, ChevronRight,
   Search, Clock, Upload, Users, Settings as SettingsIcon, Database,
-  AlertTriangle, TrendingUp, TrendingDown, Package, History, LayoutDashboard,Headphones,Phone, PhoneCall,
+  AlertTriangle, TrendingUp, TrendingDown, Package, History, LayoutDashboard,Headphones,Phone, PhoneCall, MapPin,
   ShieldAlert ,
 } from "lucide-react";
 import { iranLocations } from "./iranLocations";
@@ -183,6 +183,7 @@ support: {
   whatsapp: "",
   telegram: "",
   instagram: "",
+  address: "",
 },
 };
 function mergeSettings(patch = {}) {
@@ -417,7 +418,7 @@ function mapSettings(publicData) {
   telegram: system.support?.telegram ?? "",
 
   instagram: system.support?.instagram ?? "",
-
+  address: system.support?.address ?? "",
 }
   });
 }
@@ -469,6 +470,7 @@ support: {
   whatsapp: sys.support_whatsapp || "",
   telegram: sys.support_telegram || "",
   instagram: sys.support_instagram || "",
+  address: sys.support_address || "",
 }
   });
   const orders = await Promise.all((ordersRes.data || []).map(async (r) => {
@@ -914,6 +916,19 @@ p_postal_code: customer.postalCode,
 
   return (await adminState()).settings;
 },
+  async updateSupportSettings(support) {
+    const { data, error } = await supabase.rpc("update_support_settings", {
+      p_support_landline: support.landline || "",
+      p_support_mobile: support.mobile || "",
+      p_support_whatsapp: support.whatsapp || "",
+      p_support_telegram: support.telegram || "",
+      p_support_instagram: support.instagram || "",
+      p_support_address: support.address || "",
+    });
+    if (error) throw error;
+    if (!data?.ok) throw new Error(data?.reason || "ذخیره اطلاعات پشتیبانی ناموفق بود");
+    return (await adminState()).settings;
+  },
   async updateAnalysisVisibility(enabled) {
     const { data, error } = await supabase.rpc("update_analysis_visibility", { p_enabled: !!enabled });
     if (error) throw error;
@@ -1207,6 +1222,16 @@ function Support({ onBack, settings }) {
             </span>
           </div>
         </a>
+
+        <div className="support-item" style={itemStyle}>
+          <MapPin size={20} />
+          <div style={textStyle}>
+            <strong style={labelStyle}>آدرس</strong>
+            <span style={{ ...valueStyle, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              {support.address || "ثبت نشده"}
+            </span>
+          </div>
+        </div>
 
       </div>
     </div>
@@ -4568,6 +4593,7 @@ function TabSupport({ settings, setSettings, setToast }) {
     whatsapp: settings.support?.whatsapp || "",
     telegram: settings.support?.telegram || "",
     instagram: settings.support?.instagram || "",
+    address: settings.support?.address || "",
   });
 
   const save = async () => {
@@ -4579,10 +4605,11 @@ function TabSupport({ settings, setSettings, setToast }) {
           whatsapp: support.whatsapp.trim(),
           telegram: support.telegram.trim(),
           instagram: support.instagram.trim(),
+          address: support.address.trim(),
         },
       };
 
-      const next = await api.updateSystemSettings(patch);
+      const next = await api.updateSupportSettings(patch.support);
       setSettings(next);
       setToast("اطلاعات پشتیبانی ذخیره شد");
     } catch (e) {
@@ -4655,6 +4682,15 @@ function TabSupport({ settings, setSettings, setToast }) {
               setSupport({ ...support, instagram: e.target.value })
             }
             placeholder="@username"
+          />
+        </label>
+
+        <label className="field">
+          <span>آدرس</span>
+          <input
+            value={support.address}
+            onChange={(e) => setSupport({ ...support, address: e.target.value })}
+            placeholder="نشانی کامل محل فعالیت"
           />
         </label>
 
