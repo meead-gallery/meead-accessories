@@ -1227,16 +1227,21 @@ function Support({ onBack, settings }) {
           className="support-item"
           style={{
             ...itemStyle,
-            alignItems: "flex-start",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "stretch",
+            gap: "10px",
             padding: "14px 16px",
             border: "1px solid var(--border-color, rgba(127,127,127,0.22))",
             borderRadius: "12px",
             background: "var(--surface-secondary, rgba(127,127,127,0.07))",
           }}
         >
-          <MapPin size={20} />
-          <div style={textStyle}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <MapPin size={20} />
             <strong style={labelStyle}>آدرس</strong>
+          </div>
+          <div style={{ ...textStyle, width: "100%" }}>
             <span style={{ ...valueStyle, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
               {support.address || "ثبت نشده"}
             </span>
