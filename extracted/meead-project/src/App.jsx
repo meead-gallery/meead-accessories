@@ -1223,7 +1223,17 @@ function Support({ onBack, settings }) {
           </div>
         </a>
 
-        <div className="support-item" style={itemStyle}>
+        <div
+          className="support-item"
+          style={{
+            ...itemStyle,
+            alignItems: "flex-start",
+            padding: "14px 16px",
+            border: "1px solid var(--border-color, rgba(127,127,127,0.22))",
+            borderRadius: "12px",
+            background: "var(--surface-secondary, rgba(127,127,127,0.07))",
+          }}
+        >
           <MapPin size={20} />
           <div style={textStyle}>
             <strong style={labelStyle}>آدرس</strong>
